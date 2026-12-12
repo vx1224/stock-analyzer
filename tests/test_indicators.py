@@ -54,3 +54,19 @@ def test_growth_helpers():
 def test_money_format():
     assert money(1.5e13, "KRW") == "15.0조"
     assert money(2.3e9, "USD") == "$2.3B"
+
+
+def test_max_drawdown():
+    from analyzer.metrics import max_drawdown
+    s = series([100, 120, 60, 90, 130])
+    dd, peak, trough = max_drawdown(s)
+    assert dd == pytest.approx(-50)
+    assert s[peak] == 120 and s[trough] == 60
+
+
+def test_stochastic_range():
+    from analyzer.metrics import stochastic
+    c = 100 + np.cumsum(np.random.default_rng(1).normal(size=200))
+    px = pd.DataFrame({"Close": c, "High": c + 1, "Low": c - 1}, index=pd.bdate_range("2024-01-01", periods=200))
+    k = stochastic(px)["k"].dropna()
+    assert ((k >= 0) & (k <= 100)).all()
